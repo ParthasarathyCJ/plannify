@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plannify </title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/recharts@2.10.3/dist/Recharts.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-white: rgba(255, 255, 255, 1);
+            --color-black: rgba(0, 0, 0, 1);
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-gray-200: rgba(245, 245, 245, 1);
+            --color-gray-300: rgba(167, 169, 169, 1);
+            --color-gray-400: rgba(119, 124, 124, 1);
+            --color-slate-500: rgba(98, 108, 113, 1);
+            --color-brown-600: rgba(94, 82, 64, 1);
+            --color-charcoal-700: rgba(31, 33, 33, 1);
+            --color-charcoal-800: rgba(38, 40, 40, 1);
+            --color-slate-900: rgba(19, 52, 59, 1);
+            --color-teal-300: rgba(50, 184, 198, 1);
+            --color-teal-400: rgba(45, 166, 178, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-teal-700: rgba(26, 104, 115, 1);
+            --color-red-400: rgba(255, 84, 89, 1);
+            --color-red-500: rgba(192, 21, 47, 1);
+            --color-orange-400: rgba(230, 129, 97, 1);
+            --color-orange-500: rgba(168, 75, 47, 1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(to bottom right, #111827, #0f172a, #111827);
+            color: #fff;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        .header {
+            background: linear-gradient(to right, #2563eb, #9333ea, #2563eb);
+            border-radius: 1rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: #e0e7ff;
+            font-size: 1.125rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .tab-button {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+            background: #1f2937;
+            color: #d1d5db;
+        }
+
+        .tab-button:hover {
+            background: #374151;
+        }
+
+        .tab-button.active {
+            background: #2563eb;
+            color: white;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .content {
+            background: #1f2937;
+            border-radius: 1rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            border: 1px solid #374151;
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+
+        @media (min-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(31, 41, 55, 0.5);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            border: 1px solid #374151;
+        }
+
+        .card.highlight {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(147, 51, 234, 0.1));
+            border: 2px solid rgba(37, 99, 235, 0.3);
+        }
+
+        canvas {
+            border: 4px solid rgba(37, 99, 235, 0.5);
+            border-radius: 0.5rem;
+            background: #111827;
+            max-width: 100%;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 0.75rem;
+            background: #111827;
+            border: 2px solid #374151;
+            border-radius: 0.5rem;
+            color: white;
+            font-size: 1rem;
+            margin-top: 0.25rem;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+
+        input[type="checkbox"] {
+            width: 1.25rem;
+            height: 1.25rem;
+            cursor: pointer;
+        }
+
+        .button {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .button-primary {
+            background: linear-gradient(to right, #2563eb, #06b6d4);
+            color: white;
+        }
+
+        .button-primary:hover {
+            background: linear-gradient(to right, #1d4ed8, #0891b2);
+        }
+
+        .button-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .button-success {
+            background: linear-gradient(to right, #16a34a, #059669);
+            color: white;
+        }
+
+        .button-success:hover {
+            background: linear-gradient(to right, #15803d, #047857);
+        }
+
+        .button-danger {
+            background: linear-gradient(to right, #dc2626, #991b1b);
+            color: white;
+        }
+
+        .button-warning {
+            background: linear-gradient(to right, #ea580c, #c2410c);
+            color: white;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-box {
+            background: rgba(31, 41, 55, 0.5);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            border: 2px solid rgba(37, 99, 235, 0.3);
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #9ca3af;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .chat-box {
+            background: rgba(17, 24, 39, 0.5);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            height: 400px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            border: 1px solid #374151;
+        }
+
+        .chat-message {
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            white-space: pre-wrap;
+        }
+
+        .chat-message.user {
+            background: rgba(37, 99, 235, 0.3);
+            margin-left: 2rem;
+            border: 1px solid rgba(37, 99, 235, 0.5);
+        }
+
+        .chat-message.assistant {
+            background: rgba(16, 185, 129, 0.3);
+            margin-right: 2rem;
+            border: 1px solid rgba(16, 185, 129, 0.5);
+        }
+
+        .flex {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .flex-col {
+            flex-direction: column;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #d1d5db;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .space-y {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            color: white;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .spinner {
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .instruction-box {
+            background: rgba(37, 99, 235, 0.3);
+            border: 2px solid rgba(37, 99, 235, 0.3);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .instruction-box h3 {
+            color: #93c5fd;
+            margin-bottom: 0.5rem;
+        }
+
+        .instruction-box ul {
+            list-style: none;
+            padding-left: 0;
+            font-size: 0.875rem;
+            color: #93c5fd;
+        }
+
+        .instruction-box li {
+            margin-bottom: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useRef, useEffect } = React;
+
+        const ROOM_STANDARDS = {
+            'Master Bedroom': { ideal: 250, min: 200, max: 400, ratio: 1.3, cost: 1500, furniture: ['bed', 'wardrobe'], height: 10 },
+            'Bedroom': { ideal: 180, min: 150, max: 300, ratio: 1.2, cost: 1200, furniture: ['bed', 'wardrobe'], height: 10 },
+            'Living Room': { ideal: 300, min: 250, max: 500, ratio: 1.4, cost: 1100, furniture: ['sofa', 'tv'], height: 10 },
+            'Kitchen': { ideal: 150, min: 120, max: 250, ratio: 1.1, cost: 2500, furniture: ['counter', 'sink'], height: 10 },
+            'Dining Room': { ideal: 150, min: 120, max: 280, ratio: 1.2, cost: 1000, furniture: ['diningtable'], height: 10 },
+            'Toilet & Bath': { ideal: 80, min: 60, max: 150, ratio: 1.0, cost: 2000, furniture: ['toilet', 'sink'], height: 10 },
+            'Study Room': { ideal: 120, min: 100, max: 220, ratio: 1.1, cost: 1000, furniture: ['desk'], height: 10 },
+            'Balcony': { ideal: 80, min: 60, max: 180, ratio: 2.0, cost: 800, furniture: [], height: 10 },
+            'Pooja Room': { ideal: 60, min: 40, max: 100, ratio: 1.0, cost: 1800, furniture: [], height: 10 },
+            'Store Room': { ideal: 50, min: 40, max: 100, ratio: 1.0, cost: 800, furniture: [], height: 10 }
+        };
+
+        const VASTU_COLORS = {
+            'Master Bedroom': '#9333ea',
+            'Bedroom': '#3b82f6',
+            'Living Room': '#f59e0b',
+            'Kitchen': '#ef4444',
+            'Dining Room': '#ec4899',
+            'Toilet & Bath': '#10b981',
+            'Study Room': '#6366f1',
+            'Balcony': '#14b8a6',
+            'Pooja Room': '#f97316',
+            'Store Room': '#64748b'
+        };
+
+        const FloorPlanGenerator = () => {
+            const [formData, setFormData] = useState({
+                rooms: ['Master Bedroom', 'Bedroom', 'Living Room', 'Kitchen', 'Toilet & Bath'],
+                facing: 'North',
+                showDimensions: true,
+                showFurniture: true,
+                wallThickness: 9
+            });
+            const [roomSizes, setRoomSizes] = useState({});
+            const [drawingMode, setDrawingMode] = useState(false);
+            const [plotPoints, setPlotPoints] = useState([]);
+            const [mousePos, setMousePos] = useState(null);
+            const [scaleFactor, setScaleFactor] = useState(10);
+            const [estimate, setEstimate] = useState(null);
+            const [isLoading, setIsLoading] = useState(false);
+            const [activeTab, setActiveTab] = useState('draw');
+            const [beamType, setBeamType] = useState('simply-supported');
+            const [beamLength, setBeamLength] = useState(10);
+            const [beamLoad, setBeamLoad] = useState(5);
+            const [beamResults, setBeamResults] = useState(null);
+            const [structuralChat, setStructuralChat] = useState([]);
+            const [chatInput, setChatInput] = useState('');
+            
+            const drawCanvasRef = useRef(null);
+            const planCanvasRef = useRef(null);
+            const chatEndRef = useRef(null);
+
+            const calculateArea = (points) => {
+                if (points.length < 3) return 0;
+                let area = 0;
+                for (let i = 0; i < points.length; i++) {
+                    const j = (i + 1) % points.length;
+                    area += points[i].x * points[j].y;
+                    area -= points[j].x * points[i].y;
+                }
+                return Math.abs(area / 2);
+            };
+
+            const pixelsToFeet = (pixels) => {
+                return (pixels / scaleFactor).toFixed(1);
+            };
+
+            const distance = (p1, p2) => {
+                return Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
+            };
+
+            const getPolygonBounds = (points) => {
+                if (points.length === 0) return null;
+                const xs = points.map(p => p.x);
+                const ys = points.map(p => p.y);
+                return {
+                    minX: Math.min(...xs),
+                    maxX: Math.max(...xs),
+                    minY: Math.min(...ys),
+                    maxY: Math.max(...ys),
+                    width: Math.max(...xs) - Math.min(...xs),
+                    height: Math.max(...ys) - Math.min(...ys)
+                };
+            };
+
+            const calculateBeamAnalysis = () => {
+                const L = parseFloat(beamLength);
+                const w = parseFloat(beamLoad);
+                
+                let maxMoment, maxShear, maxDeflection, reactions;
+                let sfdData = [], bmdData = [], deflectionData = [];
+                
+                if (beamType === 'simply-supported') {
+                    reactions = { R1: (w * L) / 2, R2: (w * L) / 2 };
+                    maxMoment = (w * L * L) / 8;
+                    maxShear = (w * L) / 2;
+                    maxDeflection = (5 * w * Math.pow(L, 4)) / (384 * 200 * 1000);
+                    
+                    for (let x = 0; x <= L; x += L / 50) {
+                        const sf = reactions.R1 - w * x;
+                        const bm = reactions.R1 * x - (w * x * x) / 2;
+                        const deflection = (w * x / (24 * 200 * 1000)) * (Math.pow(L, 3) - 2 * L * x * x + Math.pow(x, 3));
+                        
+                        sfdData.push({ x: x.toFixed(2), value: sf.toFixed(2) });
+                        bmdData.push({ x: x.toFixed(2), value: bm.toFixed(2) });
+                        deflectionData.push({ x: x.toFixed(2), value: (deflection * 1000).toFixed(3) });
+                    }
+                } else if (beamType === 'cantilever') {
+                    reactions = { R1: w * L, M1: (w * L * L) / 2 };
+                    maxMoment = (w * L * L) / 2;
+                    maxShear = w * L;
+                    maxDeflection = (w * Math.pow(L, 4)) / (8 * 200 * 1000);
+                    
+                    for (let x = 0; x <= L; x += L / 50) {
+                        const sf = -w * x;
+                        const bm = -(w * x * x) / 2;
+                        const deflection = -(w * Math.pow(x, 2) / (24 * 200 * 1000)) * (Math.pow(L, 2) - x * x);
+                        
+                        sfdData.push({ x: x.toFixed(2), value: sf.toFixed(2) });
+                        bmdData.push({ x: x.toFixed(2), value: bm.toFixed(2) });
+                        deflectionData.push({ x: x.toFixed(2), value: (deflection * 1000).toFixed(3) });
+                    }
+                } else if (beamType === 'fixed-both') {
+                    reactions = { R1: (w * L) / 2, R2: (w * L) / 2, M1: (w * L * L) / 12, M2: (w * L * L) / 12 };
+                    maxMoment = (w * L * L) / 12;
+                    maxShear = (w * L) / 2;
+                    maxDeflection = (w * Math.pow(L, 4)) / (384 * 200 * 1000);
+                    
+                    for (let x = 0; x <= L; x += L / 50) {
+                        const sf = reactions.R1 - w * x;
+                        const bm = reactions.R1 * x - (w * x * x) / 2 - reactions.M1;
+                        const deflection = (w * Math.pow(x, 2) / (24 * 200 * 1000)) * (Math.pow(L - x, 2));
+                        
+                        sfdData.push({ x: x.toFixed(2), value: sf.toFixed(2) });
+                        bmdData.push({ x: x.toFixed(2), value: bm.toFixed(2) });
+                        deflectionData.push({ x: x.toFixed(2), value: (deflection * 1000).toFixed(3) });
+                    }
+                }
+                
+                setBeamResults({
+                    reactions,
+                    maxMoment: maxMoment.toFixed(2),
+                    maxShear: maxShear.toFixed(2),
+                    maxDeflection: maxDeflection.toFixed(4),
+                    sfdData,
+                    bmdData,
+                    deflectionData,
+                    beamType,
+                    length: L,
+                    load: w
+                });
+            };
+
+            const handleStructuralChat = () => {
+                if (!chatInput.trim()) return;
+                
+                const userMessage = { role: 'user', content: chatInput };
+                const messages = [...structuralChat, userMessage];
+                
+                let aiResponse = '';
+                const input = chatInput.toLowerCase();
+                
+                if (input.includes('beam') && input.includes('calculate')) {
+                    aiResponse = `I can help you calculate beam properties! Please specify:\n\n1. Beam type (simply supported, cantilever, fixed)\n2. Length (in feet or meters)\n3. Load (UDL in kN/m or point load)\n4. Material properties (if needed)\n\nUse the Beam Calculator above for instant results with diagrams!`;
+                } else if (input.includes('column')) {
+                    aiResponse = `For column design, I need:\n\n1. Height of column\n2. Axial load (Dead Load + Live Load)\n3. Concrete grade (M20, M25, M30)\n4. Steel grade (Fe415, Fe500)\n\nRecommended column size for ${beamLoad}kN load:\n- 230mm x 230mm (9" x 9")\n- Use 4-12mm dia bars\n- 8mm stirrups @ 150mm c/c`;
+                } else if (input.includes('load') || input.includes('calculate load')) {
+                    aiResponse = `Load Calculation Guide:\n\n**Dead Load (DL):**\n- RCC Slab: 25 kN/m³\n- Brick Wall: 19-20 kN/m³\n- Floor finish: 1-2 kN/m²\n\n**Live Load (LL):**\n- Residential: 2-3 kN/m²\n- Office: 3-4 kN/m²\n- Retail: 4-5 kN/m²\n\nTotal Load = DL + LL + Wind/Seismic (if applicable)`;
+                } else if (input.includes('foundation')) {
+                    aiResponse = `Foundation Design Basics:\n\n**For ${estimate?.builtArea || 1000} sq ft:**\n- Isolated footings: 3ft x 3ft x 1.5ft deep\n- Plinth beam: 9" x 12"\n- Soil bearing capacity: Assume 10 tons/m² (verify with soil test)\n- Use M20 concrete\n- Minimum reinforcement: 12mm dia @ 150mm c/c\n\nAlways conduct soil investigation before finalizing!`;
+                } else if (input.includes('slab')) {
+                    aiResponse = `Slab Design:\n\n**One-way slab (L/B > 2):**\n- Thickness: L/28 to L/32\n- Main steel: Bottom (longer span)\n- Distribution steel: Top (shorter span)\n\n**Two-way slab (L/B < 2):**\n- Thickness: L/32 to L/35\n- Steel both directions\n\nFor ${beamLength}ft span:\n- Min thickness: ${(beamLength / 28).toFixed(2)}ft = ${((beamLength / 28) * 12).toFixed(0)}" (~${Math.ceil((beamLength / 28) * 12)} inches recommended)`;
+                } else if (input.includes('steel') || input.includes('reinforcement')) {
+                    aiResponse = `Steel Reinforcement Guide:\n\n**Main Bars:**\n- 8mm, 10mm, 12mm, 16mm, 20mm, 25mm dia\n\n**Minimum Cover:**\n- Footings: 50mm\n- Beams/Columns: 25-40mm\n- Slabs: 20-25mm\n\n**Spacing:**\n- Maximum: 3 × effective depth or 300mm\n- Minimum: Bar dia + 5mm (min 25mm)\n\nFor beam ${beamLength}ft:\n- Use 3-12mm top, 2-12mm bottom\n- 8mm stirrups @ 150mm c/c`;
+                } else {
+                    aiResponse = `I'm your Structural Analysis Assistant! I can help you with:\n\n🏗️ **Beam Analysis** - SFD, BMD, Deflection calculations\n📏 **Column Design** - Size, reinforcement recommendations\n⚖️ **Load Calculations** - Dead, Live, Wind loads\n🏛️ **Foundation Design** - Footing dimensions, depths\n📐 **Slab Design** - Thickness, reinforcement\n🔩 **Steel Detailing** - Bar sizes, spacing, cover\n\nAsk me anything like:\n- "Calculate beam for 10ft span"\n- "What size column for 50kN load?"\n- "How to design a slab?"\n- "Foundation depth calculation"`;
+                }
+                
+                setStructuralChat([...messages, { role: 'assistant', content: aiResponse }]);
+                setChatInput('');
+            };
+
+            const downloadStructuralReport = () => {
+                if (!beamResults) {
+                    alert('Please calculate beam analysis first!');
+                    return;
+                }
+                
+                const reportContent = `
+STRUCTURAL ANALYSIS REPORT
+${'='.repeat(50)}
+
+BEAM ANALYSIS
+-------------
+Type: ${beamResults.beamType.toUpperCase().replace('-', ' ')}
+Length: ${beamResults.length} ft
+Load: ${beamResults.load} kN/m (UDL)
+
+RESULTS:
+--------
+Maximum Bending Moment: ${beamResults.maxMoment} kN-m
+Maximum Shear Force: ${beamResults.maxShear} kN
+Maximum Deflection: ${beamResults.maxDeflection} ft
+
+REACTIONS:
+----------
+${JSON.stringify(beamResults.reactions, null, 2)}
+
+RECOMMENDATIONS:
+---------------
+Beam Size: 230mm x 300mm (9" x 12")
+Concrete Grade: M20
+Main Reinforcement: 2-12mm top + 2-12mm bottom
+Stirrups: 8mm @ 150mm c/c
+
+Generated by Plannify Pro AI
+Date: ${new Date().toLocaleString()}
+                `;
+                
+                const blob = new Blob([reportContent], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `structural-analysis-report-${Date.now()}.txt`;
+                a.click();
+                URL.revokeObjectURL(url);
+                
+                alert('✅ Report downloaded! For PDF, print this page and save as PDF.');
+            };
+
+            useEffect(() => {
+                if (!drawCanvasRef.current) return;
+                const canvas = drawCanvasRef.current;
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                ctx.strokeStyle = '#374151';
+                ctx.lineWidth = 1;
+                for (let i = 0; i <= canvas.width; i += 20) {
+                    ctx.beginPath();
+                    ctx.moveTo(i, 0);
+                    ctx.lineTo(i, canvas.height);
+                    ctx.stroke();
+                }
+                for (let i = 0; i <= canvas.height; i += 20) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, i);
+                    ctx.lineTo(canvas.width, i);
+                    ctx.stroke();
+                }
+
+                if (plotPoints.length > 0) {
+                    ctx.strokeStyle = '#3b82f6';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(plotPoints[0].x, plotPoints[0].y);
+                    for (let i = 1; i < plotPoints.length; i++) {
+                        ctx.lineTo(plotPoints[i].x, plotPoints[i].y);
+                    }
+
+                    if (drawingMode && mousePos && plotPoints.length > 0) {
+                        ctx.strokeStyle = '#9ca3af';
+                        ctx.setLineDash([5, 5]);
+                        ctx.lineTo(mousePos.x, mousePos.y);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+
+                        const lastPoint = plotPoints[plotPoints.length - 1];
+                        const dist = distance(lastPoint, mousePos);
+                        const midX = (lastPoint.x + mousePos.x) / 2;
+                        const midY = (lastPoint.y + mousePos.y) / 2;
+                        ctx.fillStyle = '#ef4444';
+                        ctx.font = 'bold 14px sans-serif';
+                        ctx.fillText(`${pixelsToFeet(dist)}'`, midX + 5, midY - 5);
+                    }
+
+                    if (plotPoints.length > 2 && mousePos && drawingMode) {
+                        ctx.strokeStyle = '#22c55e';
+                        ctx.setLineDash([5, 5]);
+                        ctx.beginPath();
+                        ctx.moveTo(mousePos.x, mousePos.y);
+                        ctx.lineTo(plotPoints[0].x, plotPoints[0].y);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                    } else if (plotPoints.length > 2) {
+                        ctx.strokeStyle = '#3b82f6';
+                        ctx.lineWidth = 3;
+                        ctx.closePath();
+                        ctx.fillStyle = 'rgba(59, 130, 246, 0.1)';
+                        ctx.fill();
+                        ctx.stroke();
+                    } else {
+                        ctx.stroke();
+                    }
+
+                    plotPoints.forEach((point, i) => {
+                        ctx.fillStyle = '#3b82f6';
+                        ctx.beginPath();
+                        ctx.arc(point.x, point.y, 6, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = '#1e293b';
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                        ctx.fillStyle = '#f8fafc';
+                        ctx.font = 'bold 12px sans-serif';
+                        ctx.fillText(`${i + 1}`, point.x + 12, point.y - 12);
+                    });
+
+                    for (let i = 0; i < plotPoints.length; i++) {
+                        const j = (i + 1) % plotPoints.length;
+                        if (j === 0 && plotPoints.length < 3) continue;
+                        const midX = (plotPoints[i].x + plotPoints[j].x) / 2;
+                        const midY = (plotPoints[i].y + plotPoints[j].y) / 2;
+                        const dist = distance(plotPoints[i], plotPoints[j]);
+                        ctx.fillStyle = '#1e293b';
+                        ctx.fillRect(midX - 20, midY - 10, 40, 18);
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.font = 'bold 12px sans-serif';
+                        ctx.fillText(`${pixelsToFeet(dist)}'`, midX - 15, midY + 3);
+                    }
+                }
+            }, [plotPoints, scaleFactor, mousePos, drawingMode]);
+
+            useEffect(() => {
+                chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+            }, [structuralChat]);
+
+            const handleCanvasClick = (e) => {
+                if (!drawingMode) return;
+                const canvas = drawCanvasRef.current;
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                setPlotPoints([...plotPoints, { x, y }]);
+            };
+
+            const handleCanvasMouseMove = (e) => {
+                if (!drawingMode) return;
+                const canvas = drawCanvasRef.current;
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                setMousePos({ x, y });
+            };
+
+            const handleCanvasRightClick = (e) => {
+                e.preventDefault();
+                if (plotPoints.length > 0) {
+                    setPlotPoints(plotPoints.slice(0, -1));
+                }
+            };
+
+            const clearPlot = () => {
+                setPlotPoints([]);
+                setMousePos(null);
+                setEstimate(null);
+            };
+
+            const drawFurniture = (ctx, furnitureType, x, y, w, h) => {
+                ctx.save();
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.5;
+
+                switch (furnitureType) {
+                    case 'bed':
+                        const bedW = Math.min(w * 0.4, 60);
+                        const bedH = Math.min(h * 0.5, 80);
+                        const bedX = x + (w - bedW) / 2;
+                        const bedY = y + (h - bedH) / 2;
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.fillRect(bedX, bedY, bedW, bedH);
+                        ctx.strokeRect(bedX, bedY, bedW, bedH);
+                        break;
+                    case 'sofa':
+                        const sofaW = Math.min(w * 0.6, 80);
+                        const sofaH = Math.min(h * 0.25, 35);
+                        ctx.fillStyle = '#60a5fa';
+                        ctx.fillRect(x + (w - sofaW) / 2, y + h - sofaH - 15, sofaW, sofaH);
+                        ctx.strokeRect(x + (w - sofaW) / 2, y + h - sofaH - 15, sofaW, sofaH);
+                        break;
+                    case 'counter':
+                        ctx.fillStyle = '#f59e0b';
+                        ctx.fillRect(x + 10, y + 10, Math.min(w * 0.7, 70), 25);
+                        ctx.strokeRect(x + 10, y + 10, Math.min(w * 0.7, 70), 25);
+                        break;
+                    case 'toilet':
+                        ctx.fillStyle = '#10b981';
+                        ctx.beginPath();
+                        ctx.arc(x + 20, y + 20, 10, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                        break;
+                    case 'desk':
+                        ctx.fillStyle = '#6366f1';
+                        ctx.fillRect(x + 15, y + h / 2 - 12, Math.min(w * 0.5, 60), 25);
+                        ctx.strokeRect(x + 15, y + h / 2 - 12, Math.min(w * 0.5, 60), 25);
+                        break;
+                    case 'wardrobe':
+                        ctx.fillStyle = '#8b5cf6';
+                        ctx.fillRect(x + w - 45, y + 10, 40, Math.min(h * 0.4, 50));
+                        ctx.strokeRect(x + w - 45, y + 10, 40, Math.min(h * 0.4, 50));
+                        break;
+                    case 'sink':
+                        ctx.fillStyle = '#06b6d4';
+                        ctx.beginPath();
+                        ctx.arc(x + 25, y + 20, 8, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                        break;
+                    case 'tv':
+                        ctx.fillStyle = '#1e293b';
+                        ctx.fillRect(x + w / 2 - 30, y + 15, 60, 35);
+                        ctx.strokeRect(x + w / 2 - 30, y + 15, 60, 35);
+                        break;
+                    case 'diningtable':
+                        ctx.fillStyle = '#a78bfa';
+                        const tableW = Math.min(w * 0.5, 60);
+                        const tableH = Math.min(h * 0.4, 50);
+                        ctx.fillRect(x + (w - tableW) / 2, y + (h - tableH) / 2, tableW, tableH);
+                        ctx.strokeRect(x + (w - tableW) / 2, y + (h - tableH) / 2, tableW, tableH);
+                        break;
+                }
+                ctx.restore();
+            };
+
+            const generateFloorPlan = () => {
+                if (plotPoints.length < 3) {
+                    alert('Please draw at least 3 points!');
+                    return;
+                }
+                setIsLoading(true);
+                setActiveTab('plan');
+
+                setTimeout(() => {
+                    const canvas = planCanvasRef.current;
+                    if (!canvas) return;
+                    const ctx = canvas.getContext('2d');
+                    
+                    canvas.width = 3508;
+                    canvas.height = 4961;
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    const titleGrad = ctx.createLinearGradient(0, 50, 0, 200);
+                    titleGrad.addColorStop(0, '#1e40af');
+                    titleGrad.addColorStop(1, '#3b82f6');
+                    ctx.fillStyle = titleGrad;
+                    ctx.fillRect(50, 50, canvas.width - 100, 150);
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 80px Arial';
+                    ctx.fillText('ARCHITECTURAL FLOOR PLAN', 100, 140);
+                    
+                    const plotAreaSqFt = calculateArea(plotPoints) / (scaleFactor * scaleFactor);
+                    ctx.font = '36px Arial';
+                    ctx.fillText(`Plot: ${Math.round(plotAreaSqFt)} sq ft | ${formData.facing} Facing`, 100, 180);
+
+                    const bounds = getPolygonBounds(plotPoints);
+                    const plotScale = Math.min(2000 / bounds.width, 2000 / bounds.height);
+                    const offsetX = 300;
+                    const offsetY = 400;
+                    
+                    const scaledPlot = plotPoints.map(p => ({
+                        x: offsetX + (p.x - bounds.minX) * plotScale,
+                        y: offsetY + (p.y - bounds.minY) * plotScale
+                    }));
+
+                    const builtArea = plotAreaSqFt * 0.75;
+                    const rooms = formData.rooms;
+                    const roomData = [];
+                    let totalIdeal = 0;
+                    
+                    rooms.forEach(r => {
+                        totalIdeal += roomSizes[r] || ROOM_STANDARDS[r].ideal;
+                    });
+
+                    const sizeFactor = builtArea / totalIdeal;
+                    let totalCost = 0;
+
+                    rooms.forEach(r => {
+                        const std = ROOM_STANDARDS[r];
+                        let area = Math.round((roomSizes[r] || std.ideal) * sizeFactor);
+                        area = Math.max(std.min, Math.min(std.max, area));
+                        const w = Math.sqrt(area * std.ratio);
+                        const h = area / w;
+                        const cost = area * std.cost;
+                        totalCost += cost;
+                        
+                        roomData.push({
+                            name: r,
+                            area,
+                            width: Math.round(w),
+                            height: Math.round(h),
+                            cost,
+                            furniture: std.furniture,
+                            ceilingHeight: std.height
+                        });
+                    });
+
+                    const structural = {
+                        numColumns: Math.ceil(builtArea / 150),
+                        totalLoad: builtArea * 150,
+                        loadPerColumn: (builtArea * 150) / Math.ceil(builtArea / 150)
+                    };
+
+                    setEstimate({ 
+                        rooms: roomData, 
+                        total: totalCost, 
+                        builtArea: Math.round(builtArea),
+                        structural,
+                        plotArea: Math.round(plotAreaSqFt)
+                    });
+
+                    ctx.strokeStyle = '#000000';
+                    ctx.lineWidth = formData.wallThickness;
+                    ctx.fillStyle = '#f8f9fa';
+                    ctx.beginPath();
+                    ctx.moveTo(scaledPlot[0].x, scaledPlot[0].y);
+                    scaledPlot.forEach(p => ctx.lineTo(p.x, p.y));
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    const placedRooms = [];
+                    const sortedRooms = [...roomData].sort((a, b) => b.area - a.area);
+                    
+                    const gridCols = 3;
+                    const gridRows = Math.ceil(sortedRooms.length / gridCols);
+                    const cellWidth = (bounds.width * plotScale * 0.85) / gridCols;
+                    const cellHeight = (bounds.height * plotScale * 0.85) / gridRows;
+                    
+                    sortedRooms.forEach((rm, idx) => {
+                        const col = idx % gridCols;
+                        const row = Math.floor(idx / gridCols);
+                        
+                        const roomWidthPx = Math.min(rm.width * scaleFactor * plotScale * 0.50, cellWidth - 30);
+                        const roomHeightPx = Math.min(rm.height * scaleFactor * plotScale * 0.50, cellHeight - 30);
+                        
+                        const x = offsetX + col * cellWidth + (cellWidth - roomWidthPx) / 2 + 15;
+                        const y = offsetY + row * cellHeight + (cellHeight - roomHeightPx) / 2 + 15;
+                        
+                        placedRooms.push({ x, y, w: roomWidthPx, h: roomHeightPx, ...rm });
+                    });
+
+                    placedRooms.forEach(rm => {
+                        const baseColor = VASTU_COLORS[rm.name] || '#64748b';
+                        
+                        ctx.fillStyle = baseColor + '10';
+                        ctx.fillRect(rm.x, rm.y, rm.w, rm.h);
+                        
+                        ctx.strokeStyle = baseColor + '60';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([10, 5]);
+                        ctx.strokeRect(rm.x + 8, rm.y + 8, rm.w - 16, rm.h - 16);
+                        ctx.setLineDash([]);
+                        
+                        ctx.strokeStyle = '#000000';
+                        ctx.lineWidth = formData.wallThickness;
+                        ctx.strokeRect(rm.x, rm.y, rm.w, rm.h);
+
+                        const doorW = 40;
+                        const doorX = rm.x + rm.w / 2 - doorW / 2;
+                        ctx.fillStyle = '#8b4513';
+                        ctx.fillRect(doorX, rm.y - 2, doorW, 4);
+                        ctx.strokeStyle = '#000000';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.arc(doorX + doorW, rm.y, doorW * 0.8, Math.PI, Math.PI * 1.5);
+                        ctx.stroke();
+
+                        if (formData.showFurniture && rm.furniture) {
+                            rm.furniture.forEach(furn => {
+                                drawFurniture(ctx, furn, rm.x, rm.y, rm.w, rm.h);
+                            });
+                        }
+
+                        ctx.fillStyle = '#000000';
+                        ctx.font = 'bold 24px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(rm.name, rm.x + rm.w / 2, rm.y + rm.h / 2 - 20);
+                        
+                        ctx.font = '20px Arial';
+                        ctx.fillStyle = '#374151';
+                        ctx.fillText(`${rm.area} sq ft`, rm.x + rm.w / 2, rm.y + rm.h / 2 + 5);
+                        ctx.fillText(`${rm.width}' × ${rm.height}'`, rm.x + rm.w / 2, rm.y + rm.h / 2 + 30);
+                        ctx.textAlign = 'left';
+
+                        if (formData.showDimensions) {
+                            ctx.strokeStyle = '#dc2626';
+                            ctx.lineWidth = 1.5;
+                            ctx.setLineDash([6, 3]);
+                            
+                            const dimY = rm.y - 40;
+                            ctx.beginPath();
+                            ctx.moveTo(rm.x, dimY);
+                            ctx.lineTo(rm.x + rm.w, dimY);
+                            ctx.stroke();
+                            ctx.setLineDash([]);
+
+                            ctx.fillStyle = '#dc2626';
+                            ctx.beginPath();
+                            ctx.moveTo(rm.x, dimY);
+                            ctx.lineTo(rm.x + 10, dimY - 5);
+                            ctx.lineTo(rm.x + 10, dimY + 5);
+                            ctx.fill();
+                            
+                            ctx.beginPath();
+                            ctx.moveTo(rm.x + rm.w, dimY);
+                            ctx.lineTo(rm.x + rm.w - 10, dimY - 5);
+                            ctx.lineTo(rm.x + rm.w - 10, dimY + 5);
+                            ctx.fill();
+
+                            ctx.font = 'bold 18px Arial';
+                            ctx.fillStyle = '#dc2626';
+                            ctx.textAlign = 'center';
+                            ctx.fillText(`${rm.width}'`, rm.x + rm.w / 2, dimY - 10);
+                            ctx.textAlign = 'left';
+                        }
+
+                        const colSize = 12;
+                        ctx.fillStyle = '#1e293b';
+                        [[rm.x, rm.y], [rm.x + rm.w, rm.y], [rm.x + rm.w, rm.y + rm.h], [rm.x, rm.y + rm.h]].forEach(([cx, cy]) => {
+                            ctx.fillRect(cx - colSize / 2, cy - colSize / 2, colSize, colSize);
+                            ctx.strokeStyle = '#ffffff';
+                            ctx.lineWidth = 2;
+                            ctx.strokeRect(cx - colSize / 2, cy - colSize / 2, colSize, colSize);
+                        });
+                    });
+
+                    ctx.save();
+                    ctx.translate(canvas.width - 250, 400);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.strokeStyle = '#000000';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 80, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(0, -70);
+                    ctx.lineTo(-25, 25);
+                    ctx.lineTo(0, 15);
+                    ctx.lineTo(25, 25);
+                    ctx.closePath();
+                    ctx.fillStyle = '#ef4444';
+                    ctx.fill();
+                    ctx.strokeStyle = '#000000';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    ctx.font = 'bold 36px Arial';
+                    ctx.fillStyle = '#000000';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('N', 0, -85);
+                    ctx.restore();
+
+                    const schedX = 100;
+                    const schedY = 2650;
+                    const schedW = canvas.width - 200;
+                    
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(schedX, schedY, schedW, 70 + roomData.length * 50);
+                    ctx.strokeStyle = '#000000';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(schedX, schedY, schedW, 70 + roomData.length * 50);
+
+                    ctx.fillStyle = '#1e40af';
+                    ctx.fillRect(schedX, schedY, schedW, 60);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 32px Arial';
+                    ctx.fillText('ROOM SCHEDULE', schedX + 20, schedY + 42);
+
+                    ctx.fillStyle = '#e5e7eb';
+                    ctx.fillRect(schedX, schedY + 60, schedW, 50);
+                    
+                    ctx.fillStyle = '#000000';
+                    ctx.font = 'bold 24px Arial';
+                    const cols = ['Room Name', 'Area (sq ft)', 'Dimensions (ft)', 'Ceiling Height'];
+                    const colWidths = [500, 300, 400, 350];
+                    let colX = schedX + 20;
+                    
+                    cols.forEach((header, i) => {
+                        ctx.fillText(header, colX, schedY + 95);
+                        colX += colWidths[i];
+                    });
+
+                    let rowY = schedY + 110;
+                    ctx.font = '22px Arial';
+                    roomData.forEach((rm, i) => {
+                        ctx.fillStyle = i % 2 === 0 ? '#f8f9fa' : '#ffffff';
+                        ctx.fillRect(schedX, rowY, schedW, 50);
+                        ctx.strokeRect(schedX, rowY, schedW, 50);
+                        
+                        colX = schedX + 20;
+                        
+                        ctx.fillStyle = VASTU_COLORS[rm.name];
+                        ctx.fillRect(colX, rowY + 12, 25, 25);
+                        ctx.strokeStyle = '#000000';
+                        ctx.lineWidth = 1;
+                        ctx.strokeRect(colX, rowY + 12, 25, 25);
+                        
+                        ctx.fillStyle = '#000000';
+                        ctx.fillText(rm.name, colX + 35, rowY + 32);
+                        colX += colWidths[0];
+                        
+                        ctx.fillText(rm.area, colX, rowY + 32);
+                        colX += colWidths[1];
+                        
+                        ctx.fillText(`${rm.width} × ${rm.height}`, colX, rowY + 32);
+                        colX += colWidths[2];
+                        
+                        ctx.fillText(`${rm.ceilingHeight} ft`, colX, rowY + 32);
+                        
+                        rowY += 50;
+                    });
+
+                    const structY = rowY + 100;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(schedX, structY, schedW, 800);
+                    ctx.strokeStyle = '#000000';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(schedX, structY, schedW, 800);
+
+                    ctx.fillStyle = '#16a34a';
+                    ctx.fillRect(schedX, structY, schedW, 60);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 32px Arial';
+                    ctx.fillText('STRUCTURAL SPECIFICATIONS', schedX + 20, structY + 42);
+
+                    let structYPos = structY + 100;
+                    ctx.fillStyle = '#000000';
+                    ctx.font = 'bold 28px Arial';
+                    
+                    const specs = [
+                        ['FOUNDATION:', 'Type: Reinforced Concrete', 'Depth: 4-5 feet below ground', 'Width: 2-3 feet', 'Concrete: M20 Grade'],
+                        ['COLUMNS:', `Size: 9" x 9" (230mm x 230mm)`, `Total Required: ${structural.numColumns}`, 'Reinforcement: 4-12mm dia bars', 'Ties: 8mm @ 150mm c/c', 'Spacing: 10-12 feet'],
+                        ['BEAMS:', 'Size: 9" x 12" (230mm x 300mm)', 'Reinforcement: Top 2-12mm, Bottom 2-12mm', 'Stirrups: 8mm @ 150mm c/c', 'Concrete: M20 Grade'],
+                        ['ROOF SLAB:', 'Thickness: 5" (125mm)', 'Reinforcement: 8mm @ 150mm c/c both ways', 'Concrete: M20 Grade', 'Cover: 20mm clear'],
+                        ['WALLS:', 'External: 9" brick masonry', 'Internal: 4.5" brick masonry', 'Plaster: 12mm cement both sides']
+                    ];
+
+                    specs.forEach(section => {
+                        ctx.font = 'bold 28px Arial';
+                        ctx.fillText(section[0], schedX + 40, structYPos);
+                        structYPos += 45;
+                        ctx.font = '24px Arial';
+                        section.slice(1).forEach(line => {
+                            ctx.fillText(line, schedX + 80, structYPos);
+                            structYPos += 40;
+                        });
+                        structYPos += 20;
+                    });
+
+                    const footerY = canvas.height - 150;
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fillRect(0, footerY, canvas.width, 150);
+                    
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '28px Arial';
+                    ctx.fillText('Generated by Plannify Pro AI - Professional Edition', 100, footerY + 50);
+                    ctx.font = '22px Arial';
+                    ctx.fillText(`Date: ${new Date().toLocaleDateString()} | Scale 1:100 | All dimensions in feet`, 100, footerY + 90);
+                    ctx.fillText('⚠️ Consult licensed structural engineer before construction', 100, footerY + 120);
+
+                    setIsLoading(false);
+                }, 100);
+            };
+
+            const downloadPlan = () => {
+                const canvas = planCanvasRef.current;
+                if (!canvas) return;
+                
+                const link = document.createElement('a');
+                link.download = `floor-plan-${Date.now()}.png`;
+                link.href = canvas.toDataURL('image/png', 1.0);
+                link.click();
+                
+                alert('✅ Floor plan downloaded!\n\n📄 To save as PDF:\n1. Open the downloaded PNG\n2. Print (Ctrl+P)\n3. Select "Save as PDF"');
+            };
+
+            const plotAreaPixels = calculateArea(plotPoints);
+            const plotAreaSqFt = plotAreaPixels / (scaleFactor * scaleFactor);
+
+            return (
+                <div style={{ minHeight: '100vh', padding: '1.5rem' }}>
+                    <div className="container">
+                        <div className="header">
+                            <div>
+                                <h1>Plannify </h1>
+                                <p>Floor Plans + Structural Analysis Assistant</p>
+                            </div>
+                        </div>
+
+                        <div className="tabs">
+                            {['draw', 'config', 'plan', 'structural'].map(tab => (
+                                <button
+                                    key={tab}
+                                    onClick={() => setActiveTab(tab)}
+                                    className={`tab-button ${activeTab === tab ? 'active' : ''}`}
+                                >
+                                    {tab === 'draw' && '📐 Draw Plot'}
+                                    {tab === 'config' && '🏠 Configure'}
+                                    {tab === 'plan' && '🏢 Floor Plan'}
+                                    {tab === 'structural' && '🔧 Structural'}
+                                </button>
+                            ))}
+                        </div>
+
+                        <div className="content">
+                            {activeTab === 'draw' && (
+                                <div className="grid grid-2">
+                                    <div>
+                                        <h2>📐 Interactive Plot Drawing</h2>
+                                        <div className="instruction-box">
+                                            <h3>📐 Instructions:</h3>
+                                            <ul>
+                                                <li>• Click "Start Drawing" to begin</li>
+                                                <li>• Left-click to add corners</li>
+                                                <li>• Right-click to undo</li>
+                                                <li>• Live measurements shown</li>
+                                            </ul>
+                                        </div>
+                                        <canvas
+                                            ref={drawCanvasRef}
+                                            width={500}
+                                            height={400}
+                                            onClick={handleCanvasClick}
+                                            onMouseMove={handleCanvasMouseMove}
+                                            onContextMenu={handleCanvasRightClick}
+                                            style={{ cursor: 'crosshair', marginBottom: '1rem' }}
+                                        />
+                                        <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
+                                            <button
+                                                onClick={() => setDrawingMode(!drawingMode)}
+                                                className={`button ${drawingMode ? 'button-danger' : 'button-success'}`}
+                                                style={{ flex: 1 }}
+                                            >
+                                                {drawingMode ? '⏹️ Stop' : '▶️ Start'} Drawing
+                                            </button>
+                                            <button
+                                                onClick={() => plotPoints.length > 0 && setPlotPoints(plotPoints.slice(0, -1))}
+                                                disabled={plotPoints.length === 0}
+                                                className="button button-warning"
+                                            >
+                                                ↶ Undo
+                                            </button>
+                                            <button
+                                                onClick={clearPlot}
+                                                disabled={plotPoints.length === 0}
+                                                className="button button-danger"
+                                            >
+                                                🗑️ Clear
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div className="space-y">
+                                        <div className="card highlight">
+                                            <h3>📊 Plot Info</h3>
+                                            <div className="stats">
+                                                <div className="stat-box">
+                                                    <div className="stat-label">Vertices</div>
+                                                    <div className="stat-value">{plotPoints.length}</div>
+                                                </div>
+                                                <div className="stat-box">
+                                                    <div className="stat-label">Total Area</div>
+                                                    <div className="stat-value">{Math.round(plotAreaSqFt)}</div>
+                                                </div>
+                                                <div className="stat-box">
+                                                    <div className="stat-label">Built-up (75%)</div>
+                                                    <div className="stat-value">{Math.round(plotAreaSqFt * 0.75)}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="card">
+                                            <h3>⚙️ Settings</h3>
+                                            <div className="space-y">
+                                                <div>
+                                                    <label>📏 Scale: {scaleFactor} px/ft</label>
+                                                    <input
+                                                        type="range"
+                                                        min="5"
+                                                        max="20"
+                                                        value={scaleFactor}
+                                                        onChange={(e) => setScaleFactor(Number(e.target.value))}
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <label>Facing Direction</label>
+                                                    <select
+                                                        value={formData.facing}
+                                                        onChange={(e) => setFormData({ ...formData, facing: e.target.value })}
+                                                    >
+                                                        <option value="North">North</option>
+                                                        <option value="South">South</option>
+                                                        <option value="East">East</option>
+                                                        <option value="West">West</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <button
+                                            onClick={() => {
+                                                if (plotPoints.length >= 3) {
+                                                    setActiveTab('config');
+                                                } else {
+                                                    alert('Draw at least 3 points!');
+                                                }
+                                            }}
+                                            disabled={plotPoints.length < 3}
+                                            className="button button-primary"
+                                            style={{ padding: '1rem', fontSize: '1rem' }}
+                                        >
+                                            Next: Configure Rooms →
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+
+                            {activeTab === 'config' && (
+                                <div className="grid grid-2">
+                                    <div>
+                                        <h3>Select Rooms</h3>
+                                        <div style={{ maxHeight: '600px', overflowY: 'auto', paddingRight: '0.5rem' }}>
+                                            {Object.keys(ROOM_STANDARDS).map((room) => (
+                                                <div key={room} className="card" style={{ marginBottom: '0.5rem' }}>
+                                                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', cursor: 'pointer', margin: 0 }}>
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={formData.rooms.includes(room)}
+                                                            onChange={(e) => {
+                                                                if (e.target.checked) {
+                                                                    setFormData({ ...formData, rooms: [...formData.rooms, room] });
+                                                                } else {
+                                                                    setFormData({
+                                                                        ...formData,
+                                                                        rooms: formData.rooms.filter((r) => r !== room),
+                                                                    });
+                                                                }
+                                                            }}
+                                                        />
+                                                        <div style={{ flex: 1 }}>
+                                                            <div style={{ fontWeight: 'bold', color: 'white' }}>{room}</div>
+                                                            <div style={{ fontSize: '0.875rem', color: '#9ca3af' }}>
+                                                                {ROOM_STANDARDS[room].min}-{ROOM_STANDARDS[room].max} sq ft
+                                                            </div>
+                                                        </div>
+                                                        <div
+                                                            style={{
+                                                                width: '2rem',
+                                                                height: '2rem',
+                                                                borderRadius: '0.5rem',
+                                                                backgroundColor: VASTU_COLORS[room],
+                                                            }}
+                                                        />
+                                                    </label>
+                                                    {formData.rooms.includes(room) && (
+                                                        <div style={{ marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid #374151' }}>
+                                                            <label style={{ fontSize: '0.875rem', color: '#9ca3af', display: 'block', marginBottom: '0.5rem' }}>
+                                                                Size: {Math.round(roomSizes[room] || ROOM_STANDARDS[room].ideal)} sq ft
+                                                            </label>
+                                                            <input
+                                                                type="range"
+                                                                min={ROOM_STANDARDS[room].min}
+                                                                max={ROOM_STANDARDS[room].max}
+                                                                value={roomSizes[room] || ROOM_STANDARDS[room].ideal}
+                                                                onChange={(e) => setRoomSizes({ ...roomSizes, [room]: Number(e.target.value) })}
+                                                            />
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <div className="space-y">
+                                        <div className="card highlight">
+                                            <h3>🎨 Options</h3>
+                                            <label style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', cursor: 'pointer' }}>
+                                                <input
+                                                    type="checkbox"
+                                                    checked={formData.showDimensions}
+                                                    onChange={(e) => setFormData({ ...formData, showDimensions: e.target.checked })}
+                                                />
+                                                <span>Show Dimensions</span>
+                                            </label>
+                                            <label style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', cursor: 'pointer', marginTop: '0.5rem' }}>
+                                                <input
+                                                    type="checkbox"
+                                                    checked={formData.showFurniture}
+                                                    onChange={(e) => setFormData({ ...formData, showFurniture: e.target.checked })}
+                                                />
+                                                <span>Show Furniture</span>
+                                            </label>
+                                        </div>
+                                        <button
+                                            onClick={generateFloorPlan}
+                                            disabled={formData.rooms.length === 0 || isLoading}
+                                            className="button button-success"
+                                            style={{ padding: '1rem', fontSize: '1rem' }}
+                                        >
+                                            {isLoading ? (
+                                                <span className="loading">
+                                                    <span className="spinner"></span>
+                                                    Generating...
+                                                </span>
+                                            ) : (
+                                                '🏢 Generate Floor Plan'
+                                            )}
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+
+                            {activeTab === 'plan' && (
+                                <div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                                        <h2>Professional Floor Plan</h2>
+                                        <button
+                                            onClick={downloadPlan}
+                                            className="button button-primary"
+                                        >
+                                            📥 Download
+                                        </button>
+                                    </div>
+
+                                    {estimate && (
+                                        <div className="stats" style={{ marginBottom: '1.5rem' }}>
+                                            <div className="stat-box">
+                                                <div className="stat-label">Plot</div>
+                                                <div style={{ fontSize: '1.875rem', fontWeight: '700', color: '#2563eb' }}>{estimate.plotArea} ft²</div>
+                                            </div>
+                                            <div className="stat-box">
+                                                <div className="stat-label">Built-Up</div>
+                                                <div style={{ fontSize: '1.875rem', fontWeight: '700', color: '#10b981' }}>{estimate.builtArea} ft²</div>
+                                            </div>
+                                            <div className="stat-box">
+                                                <div className="stat-label">Rooms</div>
+                                                <div style={{ fontSize: '1.875rem', fontWeight: '700', color: '#8b5cf6' }}>{estimate.rooms.length}</div>
+                                            </div>
+                                            <div className="stat-box">
+                                                <div className="stat-label">Columns</div>
+                                                <div style={{ fontSize: '1.875rem', fontWeight: '700', color: '#f59e0b' }}>{estimate.structural.numColumns}</div>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    <canvas ref={planCanvasRef} style={{ width: '100%', marginBottom: '1rem' }} />
+                                </div>
+                            )}
+
+                            {activeTab === 'structural' && (
+                                <div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                                        <h2>🔧 Advanced Structural Analysis</h2>
+                                        <button
+                                            onClick={downloadStructuralReport}
+                                            disabled={!beamResults}
+                                            className="button button-success"
+                                        >
+                                            📄 Download Report
+                                        </button>
+                                    </div>
+
+                                    <div className="grid grid-2">
+                                        <div className="card highlight">
+                                            <h3>🔨 Beam Calculator</h3>
+                                            <div className="space-y">
+                                                <div>
+                                                    <label>Beam Type</label>
+                                                    <select
+                                                        value={beamType}
+                                                        onChange={(e) => setBeamType(e.target.value)}
+                                                    >
+                                                        <option value="simply-supported">Simply Supported</option>
+                                                        <option value="cantilever">Cantilever</option>
+                                                        <option value="fixed-both">Fixed Both Ends</option>
+                                                    </select>
+                                                </div>
+
+                                                <div>
+                                                    <label>Length (feet)</label>
+                                                    <input
+                                                        type="number"
+                                                        value={beamLength}
+                                                        onChange={(e) => setBeamLength(e.target.value)}
+                                                        placeholder="10"
+                                                        min="1"
+                                                        step="0.1"
+                                                    />
+                                                </div>
+
+                                                <div>
+                                                    <label>Uniformly Distributed Load (kN/m)</label>
+                                                    <input
+                                                        type="number"
+                                                        value={beamLoad}
+                                                        onChange={(e) => setBeamLoad(e.target.value)}
+                                                        placeholder="5"
+                                                        min="0.1"
+                                                        step="0.1"
+                                                    />
+                                                </div>
+
+                                                <button
+                                                    onClick={calculateBeamAnalysis}
+                                                    className="button button-primary"
+                                                    style={{ marginTop: '1rem' }}
+                                                >
+                                                    ⚡ Calculate Analysis
+                                                </button>
+                                            </div>
+
+                                            {beamResults && (
+                                                <div style={{ marginTop: '1.5rem', paddingTop: '1.5rem', borderTop: '1px solid #374151' }}>
+                                                    <div className="stat-box" style={{ marginBottom: '0.5rem' }}>
+                                                        <div className="stat-label">Max Bending Moment</div>
+                                                        <div style={{ fontSize: '1.875rem', fontWeight: '700', color: '#ef4444' }}>{beamResults.maxMoment} kN-m</div>
+                                                    </div>
+                                                    <div className="stat-box" style={{ marginBottom: '0.5rem' }}>
+                                                        <div className="stat-label">Max Shear Force</div>
+                                                        <div style={{ fontSize: '1.875rem', fontWeight: '700', color: '#10b981' }}>{beamResults.maxShear} kN</div>
+                                                    </div>
+                                                    <div className="stat-box">
+                                                        <div className="stat-label">Max Deflection</div>
+                                                        <div style={{ fontSize: '1.875rem', fontWeight: '700', color: '#f59e0b' }}>{beamResults.maxDeflection} ft</div>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <div className="card highlight">
+                                            <h3>🤖 AI Structural Assistant</h3>
+                                            <div className="chat-box">
+                                                {structuralChat.length === 0 && (
+                                                    <div style={{ textAlign: 'center', paddingTop: '2rem', color: '#9ca3af' }}>
+                                                        <p>Ask me anything about structural engineering!</p>
+                                                        <p style={{ fontSize: '0.875rem', marginTop: '0.5rem' }}>Try: "Calculate beam for 10ft span"</p>
+                                                    </div>
+                                                )}
+                                                {structuralChat.map((msg, idx) => (
+                                                    <div
+                                                        key={idx}
+                                                        className={`chat-message ${msg.role}`}
+                                                    >
+                                                        <div style={{ fontSize: '0.75rem', color: msg.role === 'user' ? '#93c5fd' : '#86efac', marginBottom: '0.25rem' }}>
+                                                            {msg.role === 'user' ? '👤 You' : '🤖 AI Assistant'}
+                                                        </div>
+                                                        <div>{msg.content}</div>
+                                                    </div>
+                                                ))}
+                                                <div ref={chatEndRef} />
+                                            </div>
+
+                                            <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                                <input
+                                                    type="text"
+                                                    value={chatInput}
+                                                    onChange={(e) => setChatInput(e.target.value)}
+                                                    onKeyPress={(e) => e.key === 'Enter' && handleStructuralChat()}
+                                                    placeholder="Ask about beams, columns, loads..."
+                                                    style={{ flex: 1 }}
+                                                />
+                                                <button
+                                                    onClick={handleStructuralChat}
+                                                    disabled={!chatInput.trim()}
+                                                    className="button button-success"
+                                                >
+                                                    ✉️
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="card" style={{ marginTop: '1.5rem' }}>
+                                        <h3>📚 Quick Reference Guide</h3>
+                                        <div className="grid grid-2" style={{ marginTop: '1rem' }}>
+                                            <div>
+                                                <strong style={{ color: '#f59e0b' }}>Standard Beam Sizes</strong>
+                                                <ul style={{ listStyle: 'none', marginTop: '0.5rem', paddingLeft: 0, fontSize: '0.875rem', color: '#d1d5db' }}>
+                                                    <li>• Residential: 9" × 12" (230mm × 300mm)</li>
+                                                    <li>• Commercial: 12" × 15" (300mm × 380mm)</li>
+                                                    <li>• Lintel: 9" × 9" (230mm × 230mm)</li>
+                                                </ul>
+                                            </div>
+                                            <div>
+                                                <strong style={{ color: '#f59e0b' }}>Standard Column Sizes</strong>
+                                                <ul style={{ listStyle: 'none', marginTop: '0.5rem', paddingLeft: 0, fontSize: '0.875rem', color: '#d1d5db' }}>
+                                                    <li>• Light load: 9" × 9" (230mm × 230mm)</li>
+                                                    <li>• Medium load: 12" × 12" (300mm × 300mm)</li>
+                                                    <li>• Heavy load: 12" × 18" (300mm × 450mm)</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<FloorPlanGenerator />, document.getElementById('root'));
+    </script>
+</body>
+</html>
